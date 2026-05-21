@@ -27,13 +27,4 @@ class StoreHabitRequest extends FormRequest
             'title' => ['required', 'min:3', 'max:255', 'string']
         ];
     }
-
-    /**
-     * Handle a passed validation attempt.
-     * @return void
-     */
-    protected function passedValidation(): void
-    {
-        $this->merge(['uuid' => Str::uuid()]);
-    }
 }
