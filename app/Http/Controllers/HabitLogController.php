@@ -16,7 +16,7 @@ class HabitLogController extends Controller
      */
     public function index(Habit $habit)
     {
-        return HabitResource::collection(
+        return HabitLogResource::collection(
             $habit->logs()
                 ->paginate()
         );
@@ -31,6 +31,14 @@ class HabitLogController extends Controller
             ['completed_at' => $request->date('completed_at')],
         );
 
+        return HabitLogResource::make($log);
+    }
+
+    /**
+     * Display the specified resource.
+     */
+    public function show(Habit $habit, HabitLog $log)
+    {
         return HabitLogResource::make($log);
     }
 
