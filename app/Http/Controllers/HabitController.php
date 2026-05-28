@@ -6,13 +6,19 @@ use App\Http\Requests\StoreHabitRequest;
 use App\Http\Requests\UpdateHabitRequest;
 use App\Http\Resources\HabitResource;
 use App\Models\Habit;
-use App\Models\HabitLog;
-use Illuminate\Http\Request;
 
 class HabitController extends Controller
 {
     public function index()
     {
+        // $token = request()->bearerToken();
+        // $token = request()->string('token');
+
+        // abort_unless(
+        //     $token == '1234',
+        //     403
+        // );
+
         request()->validate([
             'with' => ['string', 'nullable', 'regex:/\b(?:logs|user)(?:.*\b(?:logs|user))?/i']
         ]);
