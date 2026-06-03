@@ -6,9 +6,19 @@ use App\Http\Requests\StoreHabitRequest;
 use App\Http\Requests\UpdateHabitRequest;
 use App\Http\Resources\HabitResource;
 use App\Models\Habit;
+use Illuminate\Routing\Controllers\HasMiddleware;
+use Illuminate\Routing\Controllers\Middleware;
+use Illuminate\Support\Facades\Auth;
 
-class HabitController extends Controller
+class HabitController extends Controller implements HasMiddleware
 {
+    public static function middleware(): array
+    {
+        return [
+            new Middleware("can:own,habit", except: ['index', 'store'])
+        ];
+    }
+
     public function index()
     {
         // $token = request()->bearerToken();
@@ -25,6 +35,7 @@ class HabitController extends Controller
 
         return HabitResource::collection(
             Habit::query()
+                // ->where('user_id', Auth::id())
                 ->when(
                     request()->string('with', '')->contains('user'),
                     fn($query) => $query->with('user')
@@ -56,9 +67,7 @@ class HabitController extends Controller
     public function store(StoreHabitRequest $request)
     {
 
-        $habit = Habit::create(array_merge($request->validated(), ['user_id' => 1]));
-        // $habit = Habit::create($data);
-
+        $habit = Auth::user()->habits()->create($request->validated());
         return HabitResource::make($habit);
     }
 

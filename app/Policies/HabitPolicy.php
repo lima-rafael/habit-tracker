@@ -1,0 +1,17 @@
+<?php
+
+namespace App\Policies;
+
+use App\Models\Habit;
+use App\Models\User;
+
+class HabitPolicy
+{
+    /**
+     * Determine whether the user can view any models.
+     */
+    public function own(User $user, Habit $habit): bool
+    {
+        return $user->id === $habit->user_id;
+    }
+}
