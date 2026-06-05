@@ -8,6 +8,7 @@ use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 #[Signature('report:weekly')]
@@ -19,21 +20,23 @@ class WeeklyReportCommand extends Command
      */
     public function handle()
     {
-        /** @var User $user */
-        $user = User::first();
+        foreach (User::all() as $user) {
+            $user->notify(
+                new WeeklyReport($this->getHabits($user))
+            );
+        }
+    }
+    
+    public function getHabits(User $user): Collection
+    {
 
         $query = "
-            with recursive
-            calendar as (
-                select
-                DATE('now', 'weekday 0', '-6 days') as log_date
+            with recursive calendar as (
+                select DATE('now', 'weekday 0', '-6 days') as log_date
                 union all
-                select
-                DATE(log_date, '+1 day')
-                from
-                calendar
-                where
-                DATE(log_date, '+1 day') <= DATE('now', 'weekday 0')
+                select DATE(log_date, '+1 day')
+                from calendar
+                where DATE(log_date, '+1 day') <= DATE('now', 'weekday 0')
             )
             select h.id as habit_id, h.title as habit_name, c.log_date,
             case when hl.id is not null then 1 else 0 end completed
@@ -45,7 +48,7 @@ class WeeklyReportCommand extends Command
             order by h.id, c.log_date;
         ";
 
-        $habits = collect(DB::select($query, [$user->id]))
+        return collect(DB::select($query, [$user->id]))
             ->map(function ($item){
                 return (object) [
                     'habit_id' => $item->habit_id,
@@ -54,9 +57,5 @@ class WeeklyReportCommand extends Command
                     'completed' => (bool) $item->completed
                 ];
             });
-
-        $user->notify(
-            new WeeklyReport($habits)
-        );
     }
 }
